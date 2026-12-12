@@ -18,6 +18,10 @@ Editing the React code? `python app.py --dev` also starts Vite with hot reload a
 
 `GET /api/release` asks GitHub for the latest release of `m3lloo/huss` and returns the `.apk` asset's direct link, the version and the size (cached 10 minutes). Every download button on the page uses that link, so publishing a new release updates the site by itself. If GitHub cannot be reached it falls back to the releases page. Use another repo with `HUSS_REPO=owner/name`.
 
+## Deploy on Vercel
+
+`vercel.json` deploys this as one project with two services: `backend` (Flask, public only under `/api/*`) and `frontend` (Vite, everything else). Neither service calls the other from the server, so there are no bindings; the browser calls `/api/release` through the rewrite. Optional environment variable: `GITHUB_TOKEN` (raises GitHub's rate limit for the download count). Test locally with `vercel dev`.
+
 ## The characters
 
 `frontend/src/character/` is a TypeScript port of the app's own `blocky_character.dart` and `avatar_config.dart`: the same blocks, 3D turning, lighting, faces, parts and colour palettes, drawn on a canvas. It does not use the external town-story-engine repo, in line with PLAN.md (reference only). If you change the character in the app, mirror it in `avatar.ts` and `blocky.ts`.

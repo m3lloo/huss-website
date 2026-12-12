@@ -20,6 +20,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -48,7 +49,8 @@ DIST = FRONTEND / "dist"
 
 app = Flask(__name__, static_folder=None)
 
-CACHE_FILE = Path(__file__).resolve().parent / ".release_cache.json"
+# Vercel's filesystem is read-only except for the temp folder.
+CACHE_FILE = (Path(tempfile.gettempdir()) / "huss-release-cache.json") if os.environ.get("VERCEL") else (Path(__file__).resolve().parent / ".release_cache.json")
 
 _lock = threading.Lock()
 _cache: dict = {"at": 0.0, "data": None}

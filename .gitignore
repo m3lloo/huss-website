@@ -4,3 +4,4 @@ __pycache__/
 *.log
 .hallmark/
 .release_cache.json
+.vercel
