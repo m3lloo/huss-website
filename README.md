@@ -1,0 +1,35 @@
+# HUSS website
+
+A one-page site for downloading the HUSS Android app. Flask serves the API and the built React (TypeScript) frontend.
+
+## Run it (one command)
+
+```
+cd backend
+pip install -r requirements.txt   # once
+python app.py
+```
+
+Open http://127.0.0.1:5000. The first run installs the frontend packages and builds it; later runs rebuild only when the frontend source changed. Needs Python 3.10+ and Node.js 18+.
+
+Editing the React code? `python app.py --dev` also starts Vite with hot reload at http://localhost:5173.
+
+## The download button
+
+`GET /api/release` asks GitHub for the latest release of `m3lloo/huss` and returns the `.apk` asset's direct link, the version and the size (cached 10 minutes). Every download button on the page uses that link, so publishing a new release updates the site by itself. If GitHub cannot be reached it falls back to the releases page. Use another repo with `HUSS_REPO=owner/name`.
+
+## The characters
+
+`frontend/src/character/` is a TypeScript port of the app's own `blocky_character.dart` and `avatar_config.dart`: the same blocks, 3D turning, lighting, faces, parts and colour palettes, drawn on a canvas. It does not use the external town-story-engine repo, in line with PLAN.md (reference only). If you change the character in the app, mirror it in `avatar.ts` and `blocky.ts`.
+
+## Motion
+
+[Motion](https://motion.dev) (`motion/react`) handles the nav (sliding active pill, scroll progress, mobile menu sheet), scroll reveals, tab and layout transitions and press feedback. [Anime.js](https://animejs.com) handles the HUSS pops and ripple when you press the button, the Double HUSS waves, the accent-colour wave and the closing characters. Everything respects `prefers-reduced-motion`.
+
+## Layout
+
+- `backend/app.py`: Flask app, `/api/release`, serves `frontend/dist`
+- `frontend/src`: React + TypeScript, `styles/` holds the theme tokens and page CSS
+- `frontend/public`: the app icon, its two fonts (Bricolage, Plus Jakarta Sans) and the real HUSS sound
+
+The app screens on the page are rebuilt in HTML with sample friends (Sam, Ines, Theo). To use real phone screenshots instead, put images in the `data-slot` frames (`home`, `moment`, `cast`).
