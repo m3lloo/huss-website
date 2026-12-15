@@ -3,7 +3,7 @@
  * Blocks touch but never overlap, so nothing flickers while turning. An original HUSS character;
  * no third-party avatar assets. */
 import {
-  type AvatarConfig, SKIN_TONES, HAIR_COLORS, SHIRT_COLORS, PANTS_COLORS,
+  type AvatarConfig, ACCESSORIES, wears, SKIN_TONES, HAIR_COLORS, SHIRT_COLORS, PANTS_COLORS,
 } from "./avatar";
 
 type V = { x: number; y: number; z: number };
@@ -66,6 +66,13 @@ function shoes(p: Part[], style: number, cx: number, legW: number, td: number, t
     case 6:
       for (const z of [zb + 0.05, zb + 0.4, zf - 0.55, zf - 0.2]) b(sw * 0.8, 0, 0.12, z, z + 0.15, INK);
       b(sw, 0.12, 0.2, zb, zf, rgb("#5A5F66")); b(sw, 0.2, 0.7, zb, zf, WHITE); b(sw, 0.7, 0.78, zb, zf, top); return 0.78;
+    case 7: {
+      const black = rgb("#14161A");
+      b(sw, 0, 0.12, zb - 0.02, zf + 0.04, black); b(sw, 0.12, 0.34, zb, zf - 0.25, black); b(sw, 0.12, 0.22, zf - 0.25, zf + 0.04, rgb("#2A2D33")); return 0.34;
+    }
+    case 8:
+      b(sw, 0, 0.12, zb - 0.02, zf + 0.02, rgb("#241812")); b(sw, 0.12, 1.2, zb, zf, rgb("#4A3426"));
+      p.push(box(cx - sw - 0.03, cx + sw + 0.03, 1.2, 1.36, zb - 0.03, zf + 0.03, rgb("#2E2018"))); return 1.36;
     default: b(sw, 0, 0.1, zb - 0.02, zf + 0.02, top); b(sw, 0.1, 0.4, zb, zf, rgb("#F4F3EE")); return 0.4;
   }
 }
@@ -87,7 +94,7 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
   const tf = td / 2, tb = -td / 2;
   const parts: Part[] = [];
   const dress = cfg.top === 5;
-  const scarf = cfg.accessory === 19;
+  const scarf = wears(cfg, 19) || wears(cfg, 23) || wears(cfg, 24);
   const B = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, c: RGB) => parts.push(box(x0, x1, y0, y1, z0, z1, c));
 
   // ---- legs, shoes and bottoms ----
@@ -109,6 +116,11 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
       case 5: leg(legW / 2 + 0.01, st, 2.0, td * 0.97, shade(bottomC, 0.92)); break;
       case 6: skinTop = 1.3; break;
       case 7: skinTop = 0.9; leg(legX, 0.9, 1.0, td + 0.04, shade(bottomC, 0.8)); leg(legX, 1.0, 2.0, td + 0.04, bottomC); break;
+      case 8:
+        leg(legX, st, 2.0, td, bottomC);
+        B(cx - 0.04, cx + 0.04, st, 2.0, td / 2, td / 2 + 0.02, shade(bottomC, 0.72));
+        break;
+      case 9: skinTop = 1.3; break;
       default: leg(legX, st, 2.0, td, bottomC);
     }
     if (skinTop > st) leg(legW / 2, st, skinTop, td * 0.95, skin);
@@ -122,6 +134,16 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
     B(-w, w, 1.65, 2.0, -d, d, bottomC);
     w = (tw + 0.6) / 2; d = (td + 0.5) / 2;
     B(-w, w, 1.3, 1.65, -d, d, shade(bottomC, 0.88));
+  } else if (cfg.bottom === 9) {
+    const w = (tw + 0.5) / 2, d = (td + 0.4) / 2, light = shade(bottomC, 1.35);
+    B(-w, w, 1.3, 2.02, -d, d, bottomC);
+    for (let i = 0; i < 6; i++) {
+      const x = -w + (i + 0.5) * (2 * w / 6);
+      B(x - 0.03, x + 0.03, 1.3, 2.02, d, d + 0.025, light);
+      B(x - 0.03, x + 0.03, 1.3, 2.02, -d - 0.025, -d, light);
+    }
+    B(-w, w, 1.55, 1.62, d, d + 0.025, light);
+    B(-w, w, 1.82, 1.89, d, d + 0.025, light);
   }
 
   // ---- torso ----
@@ -184,10 +206,66 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
         B(0.02, 0.13, 3.0, 3.45, tf + 0.045, tf + 0.08, red);
       }
       break;
+    case 11: {
+      const w = tw / 2 + 0.05, d = td / 2 + 0.05, hem = 0.95, dk = shade(top, 0.72);
+      B(-w, -0.03, hem, 2.02, d - 0.07, d, top); B(0.03, w, hem, 2.02, d - 0.07, d, top);
+      B(-w, w, hem, 2.02, -d, -d + 0.07, top); B(w - 0.07, w, hem, 2.02, -d + 0.07, d - 0.07, top);
+      B(-w, -w + 0.07, hem, 2.02, -d + 0.07, d - 0.07, top);
+      B(-w, -0.03, hem, hem + 0.1, d - 0.07, d + 0.02, dk); B(0.03, w, hem, hem + 0.1, d - 0.07, d + 0.02, dk);
+      B(-w, w, hem, hem + 0.1, -d - 0.02, -d + 0.07, dk);
+      B(-0.03, 0.03, hem, 2.02, d - 0.07, d - 0.01, shade(top, 0.45));
+      if (!scarf) {
+        for (const s of [-1, 1]) B(s > 0 ? 0.05 : -tw * 0.47, s > 0 ? tw * 0.47 : -0.05, 3.25, 4.02, tf, tf + 0.07, dk);
+        B(-tw * 0.42, tw * 0.42, 3.9, 4.14, tb - 0.1, tb, dk);
+      }
+      for (const y of [2.35, 2.85]) for (const s of [-1, 1]) B(s * 0.3 - 0.05, s * 0.3 + 0.05, y, y + 0.1, tf + 0.07, tf + 0.12, INK);
+      break;
+    }
+    case 12: {
+      const dk = shade(top, 0.7);
+      B(-tw * 0.17, tw * 0.17, 2.0, 4.0, tf, tf + 0.03, WHITE);
+      for (const s of [-1, 1]) {
+        B(s > 0 ? tw * 0.17 : -tw * 0.45, s > 0 ? tw * 0.45 : -tw * 0.17, 2.0, 4.0, tf, tf + 0.045, top);
+        if (!scarf) B(s > 0 ? tw * 0.17 : -tw * 0.4, s > 0 ? tw * 0.4 : -tw * 0.17, 3.1, 4.0, tf + 0.045, tf + 0.09, dk);
+      }
+      if (!scarf) {
+        const tie = rgb("#3A1F2B");
+        B(-0.1, 0.1, 3.68, 3.9, tf + 0.03, tf + 0.08, tie); B(-0.075, 0.075, 2.55, 3.68, tf + 0.03, tf + 0.07, tie);
+      }
+      B(-tw / 2, tw / 2, 2.0, 2.3, tf, tf + 0.06, dk); B(-tw / 2, tw / 2, 2.0, 2.3, tb - 0.06, tb, dk);
+      break;
+    }
+    case 13: {
+      const dk = shade(top, 0.78), red = rgb("#D6453D"), gold = rgb("#E2B33C");
+      B(-tw * 0.2, tw * 0.2, 2.0, 4.0, tf, tf + 0.03, WHITE);
+      for (const s of [-1, 1]) {
+        const x0 = s > 0 ? tw * 0.2 : -tw * 0.46, x1 = s > 0 ? tw * 0.46 : -tw * 0.2;
+        B(x0, x1, 2.0, 4.0, tf, tf + 0.045, top);
+        if (!scarf) B(x0, x1, 3.45, 4.0, tf + 0.045, tf + 0.09, dk);
+      }
+      if (!scarf) { B(-0.22, 0.22, 3.5, 3.78, tf + 0.03, tf + 0.1, red); B(-0.1, 0.1, 2.85, 3.5, tf + 0.03, tf + 0.08, red); }
+      B(tw * 0.22, tw * 0.46, 3.0, 3.28, tf + 0.045, tf + 0.09, gold);
+      B(-tw / 2, tw / 2, 2.0, 2.2, tf, tf + 0.05, dk);
+      break;
+    }
+    case 14: {
+      const steel = rgb("#59616B"), steelHi = rgb("#7D8896"), gold = rgb("#D9A93A"), leather = rgb("#3A2A20");
+      B(-tw * 0.43, tw * 0.43, 2.45, 3.95, tf, tf + 0.14, steel);
+      B(-0.06, 0.06, 2.45, 3.95, tf + 0.14, tf + 0.18, steelHi);
+      for (const s of [-1, 1]) for (const y of [2.7, 3.2, 3.7]) B(s * 0.35 - 0.05, s * 0.35 + 0.05, y, y + 0.1, tf + 0.14, tf + 0.19, gold);
+      B(-tw * 0.43, tw * 0.43, 2.45, 3.95, tb - 0.12, tb, steel);
+      frame(2.0, 2.2, tw / 2, td / 2, 0.06, leather);
+      B(-0.16, 0.16, 2.0, 2.2, tf + 0.06, tf + 0.1, gold);
+      for (const s of [-1, 1]) B(s > 0 ? tw / 2 - 0.12 : -tw / 2 - armW - 0.14, s > 0 ? tw / 2 + armW + 0.14 : -tw / 2 + 0.12, 3.97, 4.22, -0.6, 0.6, steel);
+      B(-tw * 0.43, tw * 0.43, 1.2, 2.02, tf, tf + 0.1, steel);
+      B(-tw * 0.43, tw * 0.43, 1.2, 2.02, tb - 0.1, tb, steel);
+      B(-tw * 0.43, tw * 0.43, 1.2, 1.3, tf + 0.1, tf + 0.14, gold);
+      break;
+    }
   }
 
   // ---- scarf (worn instead of any neck detail) ----
-  if (scarf) {
+  if (wears(cfg, 19)) {
     const red = rgb("#D9534F");
     B(-tw / 2, tw / 2, 3.6, 4.06, tf, tf + 0.07, red);
     B(-tw / 2, tw / 2, 3.6, 4.06, tb - 0.07, tb, red);
@@ -205,6 +283,10 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
     case 8: sleeves = [[1.49, top], [0.16, shade(top, 0.85)]]; break;
     case 9: sleeves = [[0.73, top], [0.12, NAVY]]; break;
     case 10: sleeves = [[0.55, top], [0.55, shade(top, 0.88)], [0.55, top]]; break;
+    case 11: sleeves = [[1.5, top], [0.2, shade(top, 0.7)]]; break;
+    case 12: sleeves = [[1.55, top], [0.14, WHITE]]; break;
+    case 13: sleeves = [[1.65, top]]; break;
+    case 14: sleeves = [[1.0, top], [0.65, rgb("#59616B")]]; break;
     default: sleeves = [];
   }
   const armLen = 1.95;
@@ -224,20 +306,47 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
   // ---- head, hair, accessories ----
   parts.push(box(-0.57, 0.57, headY - 0.56, headY + 0.56, -0.56, 0.56, skin, { head: true }));
   // Caps, beanies and hats cover the hair. Everything else is mounted on the hair that is there.
-  const hidesHair = [1, 6, 14, 15].includes(cfg.accessory);
+  const hidesHair = [1, 6, 14, 15, 25].some((a) => wears(cfg, a));
   const hairParts = hairOf(cfg, headY, hair, hidesHair, tf);
-  parts.push(...hairParts, ...accessoryOf(cfg, headY, top, hair, hairParts));
+  parts.push(...hairParts);
+  for (let a = 1; a < ACCESSORIES.length; a++) if (wears(cfg, a)) parts.push(...accessoryOf(a, headY, top, hair, hairParts));
+
+  // ---- chunky mufflers ----
+  if (wears(cfg, 23) || wears(cfg, 24)) {
+    const plaid = wears(cfg, 24), red = rgb("#C62B34"), dk = rgb("#1E1E24");
+    const seg = (i: number) => (plaid ? (i % 2 === 0 ? red : dk) : i % 2 === 0 ? red : shade(red, 0.84));
+    const w = tw / 2;
+    for (let i = 0; i < 4; i++) { const x0 = -w + i * (2 * w / 4); B(x0, x0 + 2 * w / 4, 3.45, 3.85, tf, tf + 0.16, seg(i)); }
+    for (let i = 0; i < 3; i++) { const x0 = -0.7 + i * (1.4 / 3); B(x0, x0 + 1.4 / 3, 3.85, 4.14, tf, tf + 0.22, seg(i + 1)); }
+    for (let i = 0; i < 4; i++) { const x0 = -w + i * (2 * w / 4); B(x0, x0 + 2 * w / 4, 3.6, 4.1, tb - 0.16, tb, seg(i)); }
+    B(w, w + 0.14, 3.95, 4.12, tb, tf, seg(1)); B(-w - 0.14, -w, 3.95, 4.12, tb, tf, seg(1));
+    for (let i = 0; i < 3; i++) { const y0 = 2.3 + i * (1.15 / 3); B(0.08, 0.55, y0, y0 + 1.15 / 3, tf, tf + 0.14, seg(i)); }
+    for (let i = 0; i < 3; i++) { const x0 = 0.1 + i * 0.15; B(x0, x0 + 0.1, 2.1, 2.3, tf, tf + 0.1, shade(red, 0.7)); }
+  }
+
+  // ---- sword through the chest ----
+  if (wears(cfg, 26)) {
+    const steel = rgb("#C9D6E3"), glow = rgb("#7FD3FF"), gold = rgb("#E0B040"), grip = rgb("#3B2A20");
+    const sx = -0.3, cy = 3.0;
+    B(sx - 0.1, sx, cy - 0.12, cy + 0.12, tb - 1.1, tb, steel);
+    B(sx, sx + 0.1, cy - 0.12, cy + 0.12, tb - 1.1, tb, glow);
+    B(sx - 0.1, sx + 0.1, cy - 0.12, cy + 0.12, tf, tf + 0.2, steel);
+    B(sx - 0.45, sx + 0.45, cy - 0.07, cy + 0.07, tf + 0.2, tf + 0.34, gold);
+    B(sx - 0.08, sx + 0.08, cy - 0.08, cy + 0.08, tf + 0.34, tf + 0.95, grip);
+    B(sx - 0.15, sx + 0.15, cy - 0.15, cy + 0.15, tf + 0.95, tf + 1.12, gold);
+  }
 
   // ---- things worn on the back ----
-  if (cfg.accessory === 20 || cfg.accessory === 21) {
+  const backItem = wears(cfg, 20) ? 20 : wears(cfg, 21) ? 21 : 0;
+  if (backItem !== 0) {
     let bz = tb;
-    const lo = cfg.accessory === 20 ? 2.3 : 3.4, hi = cfg.accessory === 20 ? 3.75 : 4.5;
+    const lo = backItem === 20 ? 2.3 : 3.4, hi = backItem === 20 ? 3.75 : 4.5;
     for (const q of parts) {
       if (q.pivot || q.head) continue;
       if (py1(q) <= lo || py0(q) >= hi || px0(q) >= 1.4 || px1(q) <= -1.4) continue;
       if (pz1(q) <= 0) bz = Math.min(bz, pz0(q));
     }
-    if (cfg.accessory === 20) {
+    if (backItem === 20) {
       const bag = shade(top, 0.62);
       B(-0.45, 0.45, 2.3, 3.75, bz - 0.45, bz, bag);
       B(-0.3, 0.3, 2.45, 3.0, bz - 0.52, bz - 0.45, shade(bag, 0.8));
@@ -342,12 +451,21 @@ function hairOf(cfg: AvatarConfig, hy: number, h: RGB, hide: boolean, tf: number
       b(-0.55, -0.05, -0.2, 0.4, -0.95, -0.68), b(0.05, 0.55, -0.2, 0.4, -0.95, -0.68),
     ]; break;
     case 15: list = [...cap(), b(-0.5, 0.5, 0.70, 1.05, -0.5, 0.4, { hat: true }), b(-0.5, 0.5, 0.70, 1.15, 0.4, 0.85, { hat: true })]; break;
+    case 16: list = [...cap(), b(-0.6, 0.6, 0.70, 0.98, -0.58, 0.34, { hat: true }), b(-0.5, 0.5, 0.98, 1.2, -0.46, 0.06, { hat: true })]; break;
+    case 17: list = [
+      ...cap(), b(-0.62, 0.62, 0.70, 0.84, -0.6, 0.5, { hat: true }),
+      b(-0.62, 0.0, 0.3, 0.7, 0.62, 0.72, { hat: true }), b(0.0, 0.62, 0.56, 0.7, 0.62, 0.7, { hat: true }),
+    ]; break;
+    case 18: list = [
+      ...cap(), b(-0.2, 0.2, 0.70, 1.1, -0.2, 0.2, { hat: true }),
+      b(-0.08, 0.08, 0.0, 0.7, -0.82, -0.66, { c: dark }), b(-0.12, 0.12, -1.1, 0.0, -0.82, -0.66),
+    ]; break;
     default: list = cap();
   }
   return hide ? list.filter((q) => !q.hatSensitive) : list;
 }
 
-function accessoryOf(cfg: AvatarConfig, hy: number, top: RGB, hair: RGB, hp: Part[]): Part[] {
+function accessoryOf(which: number, hy: number, top: RGB, hair: RGB, hp: Part[]): Part[] {
   const b = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, c: RGB, alpha = 1) =>
     box(x0, x1, hy + y0, hy + y1, z0, z1, c, { alpha });
   const tAt = (x: number, z: number) => topAt(hp, hy, x, z);
@@ -369,7 +487,7 @@ function accessoryOf(cfg: AvatarConfig, hy: number, top: RGB, hair: RGB, hp: Par
   const pair = (x: number, z: number, make: (sd: number, tl: number, lo: (a: number, c: number) => number, hi: (a: number, c: number) => number) => Part[]) =>
     [-1, 1].flatMap((sd) => make(sd, tAt(sd * x, z), (a, c) => (sd > 0 ? a : -c), (a, c) => (sd > 0 ? c : -a)));
 
-  switch (cfg.accessory) {
+  switch (which) {
     case 1: {
       const band = shade(top, 0.85);
       return [
@@ -516,6 +634,15 @@ function accessoryOf(cfg: AvatarConfig, hy: number, top: RGB, hair: RGB, hp: Par
     case 18: {
       const m = shade(hair, 0.6);
       return [...both((a, c) => b(a, c, -0.14, -0.06, 0.56, 0.62, m), 0.02, 0.32), ...both((a, c) => b(a, c, -0.18, -0.1, 0.56, 0.62, m), 0.32, 0.4)];
+    }
+    case 25: {
+      const felt = rgb("#1B1D22"), band = rgb("#6B6F78");
+      return [
+        b(-0.88, 0.88, 0.56, 0.64, -0.88, 0.88, felt), b(-0.58, 0.58, 0.64, 1.2, -0.58, 0.58, felt),
+        b(-0.14, 0.14, 1.2, 1.25, -0.5, 0.5, shade(felt, 0.8)),
+        b(-0.595, 0.595, 0.68, 0.84, 0.58, 0.595, band), b(-0.595, 0.595, 0.68, 0.84, -0.595, -0.58, band),
+        b(0.58, 0.595, 0.68, 0.84, -0.58, 0.58, band), b(-0.595, -0.58, 0.68, 0.84, -0.58, 0.58, band),
+      ];
     }
     default: return []; // scarf, backpack and wings are built with the body
   }

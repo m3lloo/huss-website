@@ -4,11 +4,11 @@ import { useMedia } from "../motion/hooks";
 import Reveal from "./Reveal";
 import Character from "../character/Character";
 import {
-  type AvatarConfig, DEFAULT_AVATAR, SAMPLE, BODIES, FACES, HAIR_STYLES, ACCESSORIES, TOPS, BOTTOMS, SHOES,
+  type AvatarConfig, DEFAULT_AVATAR, ACCESSORY_SLOTS, toggleAccessory, wears, SAMPLE, BODIES, FACES, HAIR_STYLES, ACCESSORIES, TOPS, BOTTOMS, SHOES,
   SKIN_TONES, HAIR_COLORS, SHIRT_COLORS, PANTS_COLORS,
 } from "../character/avatar";
 
-type Key = keyof AvatarConfig;
+type Key = Exclude<keyof AvatarConfig, "accessories">;
 const NAMED: { key: Key; label: string; names: string[] }[] = [
   { key: "body", label: "Body", names: BODIES },
   { key: "face", label: "Face", names: FACES },
@@ -16,7 +16,6 @@ const NAMED: { key: Key; label: string; names: string[] }[] = [
   { key: "top", label: "Top", names: TOPS },
   { key: "bottom", label: "Bottom", names: BOTTOMS },
   { key: "shoes", label: "Shoes", names: SHOES },
-  { key: "accessory", label: "Accessory", names: ACCESSORIES },
 ];
 const COLOURS: { key: Key; label: string; colors: string[] }[] = [
   { key: "skin", label: "Skin", colors: SKIN_TONES },
@@ -37,7 +36,8 @@ export default function Builder() {
   const set = (key: Key, v: number) => { setCfg((c) => ({ ...c, [key]: v })); pop(); };
   const randomise = () => { pop(); setCfg({
     skin: rand(SKIN_TONES.length), hair: rand(HAIR_STYLES.length), hairColor: rand(HAIR_COLORS.length), shirt: rand(SHIRT_COLORS.length),
-    pants: rand(PANTS_COLORS.length), accessory: rand(ACCESSORIES.length), body: rand(BODIES.length), face: rand(FACES.length),
+    pants: rand(PANTS_COLORS.length),
+    accessories: ACCESSORY_SLOTS.reduce((m, slot) => (rand(3) === 0 ? m | (1 << slot[rand(slot.length)]) : m), 0), body: rand(BODIES.length), face: rand(FACES.length),
     top: rand(TOPS.length), bottom: rand(BOTTOMS.length), shoes: rand(SHOES.length),
   }); };
 
@@ -69,6 +69,21 @@ export default function Builder() {
                 </div>
               </fieldset>
             ))}
+            <fieldset className="opt">
+              <legend>Accessories (wear several)</legend>
+              <div className="opt__row">
+                <label className="pill">
+                  <input type="checkbox" checked={cfg.accessories === 0} onChange={() => { setCfg((c) => toggleAccessory(c, 0)); pop(); }} />
+                  <motion.span whileTap={reduce ? undefined : { scale: 0.92 }} transition={{ type: "spring", stiffness: 500, damping: 20 }}>None</motion.span>
+                </label>
+                {ACCESSORIES.slice(1).map((n, i) => (
+                  <label key={n} className="pill">
+                    <input type="checkbox" checked={wears(cfg, i + 1)} onChange={() => { setCfg((c) => toggleAccessory(c, i + 1)); pop(); }} />
+                    <motion.span whileTap={reduce ? undefined : { scale: 0.92 }} transition={{ type: "spring", stiffness: 500, damping: 20 }}>{n}</motion.span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             {COLOURS.map((g) => (
               <fieldset className="opt" key={g.key}>
                 <legend>{g.label}</legend>

@@ -12,7 +12,7 @@ export interface Release {
 // Shown until the server answers, and if it never does.
 const RELEASES_PAGE = "https://github.com/m3lloo/huss/releases/latest";
 export const FALLBACK_RELEASE: Release = {
-  version: "1.0.3",
+  version: "1.0.4",
   apk_url: RELEASES_PAGE,
   size_mb: null,
   published: null,
