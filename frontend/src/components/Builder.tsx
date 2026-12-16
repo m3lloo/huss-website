@@ -4,7 +4,7 @@ import { useMedia } from "../motion/hooks";
 import Reveal from "./Reveal";
 import Character from "../character/Character";
 import {
-  type AvatarConfig, DEFAULT_AVATAR, ACCESSORY_SLOTS, toggleAccessory, wears, SAMPLE, BODIES, FACES, HAIR_STYLES, ACCESSORIES, TOPS, BOTTOMS, SHOES,
+  type AvatarConfig, DEFAULT_AVATAR, ACCESSORY_SLOTS, toggleAccessory, asBride, asGroom, wears, SAMPLE, BODIES, FACES, HAIR_STYLES, ACCESSORIES, TOPS, BOTTOMS, SHOES,
   SKIN_TONES, HAIR_COLORS, SHIRT_COLORS, PANTS_COLORS,
 } from "../character/avatar";
 
@@ -99,6 +99,8 @@ export default function Builder() {
             ))}
           </div>
           <div className="actions">
+            <button type="button" className="btn btn--quiet" onClick={() => { setCfg(asBride); pop(); }}>Bride</button>
+            <button type="button" className="btn btn--quiet" onClick={() => { setCfg(asGroom); pop(); }}>Groom</button>
             <button type="button" className="btn" onClick={randomise}>Surprise me</button>
             <button type="button" className="btn btn--quiet" onClick={() => setCfg(DEFAULT_AVATAR)}>Reset</button>
           </div>

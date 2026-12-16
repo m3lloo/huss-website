@@ -73,8 +73,19 @@ function shoes(p: Part[], style: number, cx: number, legW: number, td: number, t
     case 8:
       b(sw, 0, 0.12, zb - 0.02, zf + 0.02, rgb("#241812")); b(sw, 0.12, 1.2, zb, zf, rgb("#4A3426"));
       p.push(box(cx - sw - 0.03, cx + sw + 0.03, 1.2, 1.36, zb - 0.03, zf + 0.03, rgb("#2E2018"))); return 1.36;
+    case 9: {
+      const ivory = rgb("#F6F0E4"), gild = rgb("#D9B66A");
+      b(sw * 0.6, 0, 0.22, zb, zb + 0.22, gild); b(sw, 0, 0.08, td / 2 - 0.3, zf, ivory); b(sw, 0.08, 0.2, td / 2 - 0.2, zf, ivory);
+      b(sw, 0.2, 0.4, zb, zf, ivory); b(sw * 0.45, 0.28, 0.42, zf - 0.02, zf + 0.04, gild); return 0.4;
+    }
     default: b(sw, 0, 0.1, zb - 0.02, zf + 0.02, top); b(sw, 0.1, 0.4, zb, zf, rgb("#F4F3EE")); return 0.4;
   }
+}
+
+/** A bow tie at the collar. */
+function bowTie(B: (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, c: RGB) => void, tf: number, hex: string) {
+  const c = rgb(hex), dk = shade(c, 0.7);
+  B(-0.3, -0.06, 3.68, 3.96, tf, tf + 0.07, c); B(0.06, 0.3, 3.68, 3.96, tf, tf + 0.07, c); B(-0.07, 0.07, 3.72, 3.92, tf, tf + 0.1, dk);
 }
 
 function build(cfg: AvatarConfig, arms: number): Part[] {
@@ -93,7 +104,8 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
   const shoulderY = 3.95, headY = 4.62;
   const tf = td / 2, tb = -td / 2;
   const parts: Part[] = [];
-  const dress = cfg.top === 5;
+  const gown = cfg.top === 16;
+  const dress = cfg.top === 5 || gown;
   const scarf = wears(cfg, 19) || wears(cfg, 23) || wears(cfg, 24);
   const B = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, c: RGB) => parts.push(box(x0, x1, y0, y1, z0, z1, c));
 
@@ -103,7 +115,8 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
     const leg = (hw: number, y0: number, y1: number, d: number, c: RGB) => B(cx - hw, cx + hw, y0, y1, -d / 2, d / 2, c);
     const st = shoes(parts, cfg.shoes, cx, legW, td, top, skin);
     let skinTop = st;
-    if (dress) skinTop = 1.0;
+    if (gown) skinTop = st; // legs stay hidden under the skirt
+    else if (dress) skinTop = 1.0;
     else switch (cfg.bottom) {
       case 1: skinTop = 1.0; leg(legX, 1.0, 2.0, td + 0.04, bottomC); break;
       case 2: skinTop = 1.3; break;
@@ -121,11 +134,27 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
         B(cx - 0.04, cx + 0.04, st, 2.0, td / 2, td / 2 + 0.02, shade(bottomC, 0.72));
         break;
       case 9: skinTop = 1.3; break;
+      case 10:
+        leg(legX, st, 2.0, td, bottomC);
+        B(cx - 0.04, cx + 0.04, st, 2.0, td / 2, td / 2 + 0.02, shade(bottomC, 1.9));
+        B(cx + side * legX, cx + side * (legX + 0.025), st, 2.0, -td * 0.2, td * 0.2, rgb("#3A3F46"));
+        break;
       default: leg(legX, st, 2.0, td, bottomC);
     }
     if (skinTop > st) leg(legW / 2, st, skinTop, td * 0.95, skin);
   }
-  if (dress) {
+  if (gown) {
+    // A full ball-gown skirt in three tiers, lace hem and a short train.
+    const lace = shade(top, 0.9);
+    for (const [y0, y1, extra] of [[1.3, 2.0, 0.55], [0.8, 1.3, 1.0], [0.28, 0.8, 1.45]]) {
+      const w = (tw + extra) / 2, d = (td + extra * 0.8) / 2;
+      B(-w, w, y0, y1, -d, d, top);
+      B(-w - 0.02, w + 0.02, y0, y0 + 0.07, -d - 0.02, d + 0.02, lace);
+    }
+    const dw = (tw + 1.45) / 2, dd = (td + 1.16) / 2;
+    B(-dw * 0.7, dw * 0.7, 0.28, 0.8, -dd - 0.7, -dd, top);
+    B(-dw * 0.7, dw * 0.7, 0.28, 0.35, -dd - 0.7, -dd, lace);
+  } else if (dress) {
     const w = (tw + 0.55) / 2, d = (td + 0.45) / 2; B(-w, w, 1.0, 2.0, -d, d, top);
   } else if (cfg.bottom === 2) {
     const w = (tw + 0.4) / 2, d = (td + 0.35) / 2; B(-w, w, 1.3, 2.0, -d, d, bottomC);
@@ -248,6 +277,41 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
       B(-tw / 2, tw / 2, 2.0, 2.2, tf, tf + 0.05, dk);
       break;
     }
+    case 15: {
+      const satin = shade(top, 2.2);
+      B(-tw * 0.17, tw * 0.17, 2.0, 4.0, tf, tf + 0.03, WHITE);
+      for (const s of [-1, 1]) {
+        B(s > 0 ? tw * 0.17 : -tw * 0.45, s > 0 ? tw * 0.45 : -tw * 0.17, 2.0, 4.0, tf, tf + 0.045, top);
+        B(s > 0 ? tw * 0.17 : -tw * 0.36, s > 0 ? tw * 0.36 : -tw * 0.17, 2.7, 3.95, tf + 0.045, tf + 0.085, satin);
+      }
+      B(-tw / 2, tw / 2, 2.0, 2.28, tf, tf + 0.07, rgb("#8E1E3A"));
+      for (const y of [2.55, 2.85, 3.15]) B(-0.03, 0.03, y, y + 0.06, tf + 0.03, tf + 0.07, WHITE);
+      B(-tw / 2, -0.03, 1.1, 2.0, tb - 0.1, tb, top); B(0.03, tw / 2, 1.1, 2.0, tb - 0.1, tb, top);
+      B(-tw * 0.4, -tw * 0.22, 3.2, 3.38, tf + 0.045, tf + 0.1, WHITE);
+      B(tw * 0.24, tw * 0.38, 3.35, 3.55, tf + 0.085, tf + 0.16, rgb("#FF5C84"));
+      B(tw * 0.28, tw * 0.34, 3.23, 3.35, tf + 0.085, tf + 0.12, rgb("#3E9B5E"));
+      if (!scarf) bowTie(B, tf, "#14161A");
+      break;
+    }
+    case 16: {
+      const lace = shade(top, 0.88), sash = rgb("#E7B8C8");
+      B(-tw * 0.38, tw * 0.38, 3.55, 3.95, tf, tf + 0.04, skin);
+      for (let i = 0; i < 5; i++) { const x = -tw * 0.34 + i * (tw * 0.68 / 4); B(x - 0.05, x + 0.05, 2.2, 3.55, tf, tf + 0.035, lace); }
+      frame(2.0, 2.22, tw / 2, td / 2, 0.04, sash);
+      B(-0.1, 0.1, 2.0, 2.22, tf + 0.04, tf + 0.1, shade(sash, 0.85));
+      B(-0.36, -0.08, 1.98, 2.3, tb - 0.1, tb, sash); B(0.08, 0.36, 1.98, 2.3, tb - 0.1, tb, sash);
+      break;
+    }
+    case 17: {
+      const rib = CREAM, gold = rgb("#E2B33C");
+      B(-tw / 2, tw / 2, 2.0, 2.25, tb - 0.04, tf + 0.04, rib);
+      B(-0.02, 0.02, 2.25, 3.95, tf, tf + 0.05, shade(top, 0.7));
+      for (const y of [2.5, 2.95, 3.4]) B(-0.06, 0.06, y, y + 0.1, tf + 0.05, tf + 0.08, gold);
+      B(tw * 0.14, tw * 0.4, 3.1, 3.55, tf, tf + 0.07, rib);
+      B(tw * 0.2, tw * 0.34, 3.2, 3.45, tf + 0.07, tf + 0.1, top);
+      if (!scarf) B(-tw * 0.4, tw * 0.4, 3.9, 4.08, tb - 0.04, tf + 0.04, rib);
+      break;
+    }
     case 14: {
       const steel = rgb("#59616B"), steelHi = rgb("#7D8896"), gold = rgb("#D9A93A"), leather = rgb("#3A2A20");
       B(-tw * 0.43, tw * 0.43, 2.45, 3.95, tf, tf + 0.14, steel);
@@ -263,6 +327,8 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
       break;
     }
   }
+
+  if (wears(cfg, 28) && cfg.top !== 15) bowTie(B, tf, "#C62F4B");
 
   // ---- scarf (worn instead of any neck detail) ----
   if (wears(cfg, 19)) {
@@ -287,6 +353,9 @@ function build(cfg: AvatarConfig, arms: number): Part[] {
     case 12: sleeves = [[1.55, top], [0.14, WHITE]]; break;
     case 13: sleeves = [[1.65, top]]; break;
     case 14: sleeves = [[1.0, top], [0.65, rgb("#59616B")]]; break;
+    case 15: sleeves = [[1.55, top], [0.14, WHITE]]; break;
+    case 16: sleeves = [[0.3, top]]; break;
+    case 17: sleeves = [[1.5, CREAM], [0.2, top]]; break;
     default: sleeves = [];
   }
   const armLen = 1.95;
@@ -643,6 +712,38 @@ function accessoryOf(which: number, hy: number, top: RGB, hair: RGB, hp: Part[])
         b(-0.595, 0.595, 0.68, 0.84, 0.58, 0.595, band), b(-0.595, 0.595, 0.68, 0.84, -0.595, -0.58, band),
         b(0.58, 0.595, 0.68, 0.84, -0.58, 0.58, band), b(-0.595, -0.58, 0.68, 0.84, -0.58, 0.58, band),
       ];
+    }
+    case 27: {
+      let back = -0.56;
+      for (const q of hp) { if (py1(q) - hy < -1.2) continue; back = Math.min(back, pz0(q)); }
+      const veil = rgb("#F8F5EE"), veilDk = shade(veil, 0.93), t = tAt(0.0, 0.3);
+      return [
+        b(-0.6, 0.6, t - 0.02, t + 0.08, -0.05, 0.12, veil),
+        ...plus(0.0, 0.3, rgb("#FFFFFF"), gold),
+        b(-0.7, 0.7, -1.75, 0.42, back - 0.12, back - 0.02, veil),
+        b(-0.8, 0.8, -1.75, -1.2, back - 0.2, back - 0.12, veilDk),
+        b(-0.74, -0.6, -1.4, 0.4, back - 0.02, 0.5, veilDk),
+        b(0.6, 0.74, -1.4, 0.4, back - 0.02, 0.5, veilDk),
+      ];
+    }
+    case 29: {
+      let half = 0.57, front = 0.56, back = -0.56;
+      for (const q of hp) {
+        if (py1(q) - hy < 0.34 || py0(q) - hy > 0.52) continue;
+        half = Math.max(half, Math.abs(px1(q)), Math.abs(px0(q))); front = Math.max(front, pz1(q)); back = Math.min(back, pz0(q));
+      }
+      const leaf = rgb("#4FA36B"), blooms = [rgb("#FF7EB6"), rgb("#FFFFFF"), rgb("#FFC857"), rgb("#B69CFF")];
+      const t = 0.07, y0 = 0.38, y1 = 0.5;
+      const out: Part[] = [
+        b(-half - t, half + t, y0, y1, front, front + t, leaf), b(-half - t, half + t, y0, y1, back - t, back, leaf),
+        b(half, half + t, y0, y1, back, front, leaf), b(-half - t, -half, y0, y1, back, front, leaf),
+      ];
+      for (let i = 0; i < 5; i++) {
+        const x = -half + 0.1 + i * ((2 * half - 0.2) / 4);
+        out.push(b(x - 0.09, x + 0.09, y0 - 0.04, y1 + 0.1, front + 0.02, front + t + 0.07, blooms[i % 4]));
+      }
+      for (const sd of [-1, 1]) out.push(b(sd > 0 ? half + 0.02 : -half - t - 0.07, sd > 0 ? half + t + 0.07 : -half - 0.02, y0 - 0.04, y1 + 0.1, -0.12, 0.06, blooms[sd > 0 ? 0 : 2]));
+      return out;
     }
     default: return []; // scarf, backpack and wings are built with the body
   }

@@ -14,9 +14,13 @@ export const wears = (cfg: AvatarConfig, a: number) => (cfg.accessories & (1 << 
 
 /** Accessories that sit in the same place, so only one of each can be worn (matches the app). */
 export const ACCESSORY_SLOTS = [
-  [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 22, 25],
-  [2, 5, 17], [18], [19, 23, 24], [20, 21], [26],
+  [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 22, 25, 27, 29],
+  [2, 5, 17], [18], [19, 23, 24, 28], [20, 21], [26],
 ];
+
+const bitsOf = (ids: number[]) => ids.reduce((m, i) => m | (1 << i), 0);
+const NECK_BITS = bitsOf([19, 23, 24, 28]);
+const HEAD_BITS = bitsOf(ACCESSORY_SLOTS[0]);
 
 /** Puts an accessory on or takes it off; 0 takes everything off. */
 export function toggleAccessory(cfg: AvatarConfig, a: number): AvatarConfig {
@@ -36,12 +40,12 @@ export const SHIRT_COLORS = ["#C7FF63", "#4FD08C", "#4FA8F7", "#FF8A65", "#B56CE
 export const PANTS_COLORS = ["#232B33", "#34507F", "#5A4630", "#6B6F73", "#1D5E4B", "#7A2F3F", "#D8D2C2", "#3A3F8F", "#F4C7D3", "#8A93A6", "#B5651D", "#2E6F5E"];
 
 export const HAIR_STYLES = ["Short", "Flat top", "Long", "Bald", "Bob", "Ponytail", "Bun", "Afro", "Mohawk", "Side sweep", "Pigtails", "Spiky", "Twin buns", "Braid", "Curly", "Pompadour", "Swept back", "Side part", "Topknot"];
-export const ACCESSORIES = ["None", "Cap", "Shades", "Headphones", "Crown", "Glasses", "Beanie", "Ribbon", "Cat ears", "Flower", "Headband", "Bunny ears", "Halo", "Horns", "Top hat", "Party hat", "Tiara", "Heart shades", "Moustache", "Scarf", "Backpack", "Wings", "Star clip", "Muffler", "Plaid muffler", "Fedora", "Sword in chest"];
+export const ACCESSORIES = ["None", "Cap", "Shades", "Headphones", "Crown", "Glasses", "Beanie", "Ribbon", "Cat ears", "Flower", "Headband", "Bunny ears", "Halo", "Horns", "Top hat", "Party hat", "Tiara", "Heart shades", "Moustache", "Scarf", "Backpack", "Wings", "Star clip", "Muffler", "Plaid muffler", "Fedora", "Sword in chest", "Wedding veil", "Bow tie", "Flower crown"];
 export const BODIES = ["Boy", "Girl", "Neutral"];
 export const FACES = ["Happy", "Grin", "Cool", "Wink", "Wow", "Sweet", "Sleepy", "Sparkle", "Kitty", "Hearts", "Grumpy"];
-export const TOPS = ["Tee", "Hoodie", "Jacket", "Stripes", "Tank", "Dress", "Overalls", "Crop", "Sweater", "Sailor", "Puffer", "Overcoat", "Suit jacket", "Blazer", "Armour"];
-export const BOTTOMS = ["Jeans", "Shorts", "Skirt", "Joggers", "Cargo", "Leggings", "Tiered", "Bermuda", "Slacks", "Pleated skirt"];
-export const SHOES = ["Sneakers", "Boots", "Slides", "Hi-tops", "Heels", "Clogs", "Skates", "Dress shoes", "Riding boots"];
+export const TOPS = ["Tee", "Hoodie", "Jacket", "Stripes", "Tank", "Dress", "Overalls", "Crop", "Sweater", "Sailor", "Puffer", "Overcoat", "Suit jacket", "Blazer", "Armour", "Groom tuxedo", "Wedding gown", "Varsity jacket"];
+export const BOTTOMS = ["Jeans", "Shorts", "Skirt", "Joggers", "Cargo", "Leggings", "Tiered", "Bermuda", "Slacks", "Pleated skirt", "Tuxedo trousers"];
+export const SHOES = ["Sneakers", "Boots", "Slides", "Hi-tops", "Heels", "Clogs", "Skates", "Dress shoes", "Riding boots", "Bridal heels"];
 
 /** The app's eight accent colours (lib/core/theme/app_colors.dart), dark-theme values. */
 export const ACCENTS = [
@@ -50,6 +54,14 @@ export const ACCENTS = [
   { name: "Pink", color: "#FF8FC8" }, { name: "Amber", color: "#FFC857" },
   { name: "Mint", color: "#5CE8C0" }, { name: "Rose", color: "#FF6B8B" },
 ] as const;
+
+/** Ready-made wedding looks, as in the app's Bride and Groom chips. */
+export function asGroom(c: AvatarConfig): AvatarConfig {
+  return { ...c, body: c.body === 1 ? 0 : c.body, top: 15, shirt: 15, bottom: 10, pants: 0, shoes: 7, accessories: (c.accessories & ~NECK_BITS & ~HEAD_BITS) | (1 << 28) };
+}
+export function asBride(c: AvatarConfig): AvatarConfig {
+  return { ...c, body: c.body === 0 ? 1 : c.body, top: 16, shirt: 6, bottom: 0, shoes: 9, accessories: (c.accessories & ~NECK_BITS & ~HEAD_BITS) | (1 << 27) };
+}
 
 export function avatar(partial: Partial<AvatarConfig> & { accessory?: number }): AvatarConfig {
   const { accessory, ...rest } = partial;
