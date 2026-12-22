@@ -6,6 +6,7 @@ import { useMedia, useScrollSpy } from "../motion/hooks";
 const LINKS = [
   ["moments", "Moments"],
   ["character", "Character"],
+  ["space", "Our space"],
   ["extras", "Extras"],
   ["needs", "Needs"],
 ] as const;

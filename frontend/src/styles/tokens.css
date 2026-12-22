@@ -9,9 +9,10 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(15.7% 0.003 197); --color-paper-2: oklch(20.6% 0.005 197); --color-paper-3: oklch(25.1% 0.007 197);
+  /* every surface carries a little of the accent, as in the app (app_colors.dart) */
+  --color-paper: color-mix(in srgb, var(--color-accent) 2.5%, #0F1214); --color-paper-2: color-mix(in srgb, var(--color-accent) 3.5%, #1A1E21); --color-paper-3: color-mix(in srgb, var(--color-accent) 4%, #23292C);
   --color-ink: oklch(97.1% 0.002 165); --color-ink-2: oklch(90% 0.004 170); --color-muted: oklch(73.3% 0.011 174);
-  --color-rule: oklch(30.3% 0.009 185);
+  --color-rule: color-mix(in srgb, var(--color-accent) 5%, #343B3E);
   --color-accent: oklch(93.2% 0.192 127); --color-accent-ink: oklch(15.7% 0.003 197); --color-focus: oklch(93.2% 0.192 127);
   --font-display: "Bricolage", ui-sans-serif, system-ui, sans-serif; --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-display);
   --radius-card: 24px; --radius-control: 16px; --rule-bar: 2px; --display-weight: 800; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;

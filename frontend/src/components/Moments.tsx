@@ -25,10 +25,12 @@ function AddScreen() {
 
 function ReceivedScreen() {
   return (
-    <div className="screen screen--center">
-      <p className="screen__title">HUSS from Sam</p>
-      <div className="shake"><Character config={SAMPLE.sam} height={240} shadow label="Sam's character, startled" /></div>
-      <span className="screen__cta screen__cta--on">HUSS back</span>
+    <div className="screen screen--center screen--shout">
+      <div className="shake"><Character config={SAMPLE.sam} height={230} shadow label="Sam's character, startled" /></div>
+      <p className="screen__shout">HUSS HUSS HUSS</p>
+      <p className="screen__from">Sam HUSSed you</p>
+      <p className="screen__said">lunch? i am outside</p>
+      <span className="screen__cta screen__cta--key">HUSS back</span>
       <div className="screen__row screen__row--wrap"><span className="chip">Haha</span><span className="chip">Seen</span><span className="chip">Fire</span><span className="chip">Bruh</span></div>
     </div>
   );
@@ -60,7 +62,7 @@ const MOMENTS: Moment[] = [
   { id: "add", tab: "Add a friend", title: "Swap codes, or scan one.",
     line: "Everyone has a HUSS code and a QR. Paste theirs, see who it is, send a request.", screen: <AddScreen /> },
   { id: "get", tab: "Get a HUSS", title: "Their character jumps.",
-    line: "A HUSS lands with the sender’s character shaking. HUSS back, or answer with a reaction.", screen: <ReceivedScreen /> },
+    line: "A HUSS fills the whole screen, with a short note if they wrote one. HUSS back, or answer with a reaction.", screen: <ReceivedScreen /> },
   { id: "double", tab: "Double HUSS", title: "Both press within 30 seconds.",
     line: "HUSS someone, they HUSS you back, and both characters get a green flash and two sound waves.", screen: <DoubleScreen /> },
 ];

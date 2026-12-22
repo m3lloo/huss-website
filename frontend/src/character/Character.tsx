@@ -10,9 +10,9 @@ interface Props {
   config: AvatarConfig;
   /** CSS height in px; width follows the app's 0.72 ratio unless `square`. */
   height: number;
-  /** Idle bounce and sway, like the app's IdleBlockyCharacter. */
+  /** Breathing, swaying, glancing about and blinking, like the app's IdleBlockyCharacter. */
   animate?: boolean;
-  /** Drag sideways to turn the character all the way round. */
+  /** Drag or flick sideways to spin the character; tap it for a wave (when animated). */
   interactive?: boolean;
   live?: RefObject<Live>;
   crop?: boolean;
@@ -24,6 +24,9 @@ interface Props {
   label?: string;
 }
 
+/** How closed the eyes are at `s` seconds: a quick blink every few seconds. */
+const blinkAt = (s: number) => (s % 3.7 > 0.18 ? 0 : Math.sin(((s % 3.7) / 0.18) * Math.PI));
+
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function accent(): string {
@@ -33,6 +36,8 @@ function accent(): string {
 export default function Character({ config, height, animate = false, interactive = false, live, crop, wide, square, shadow = true, yaw, pitch, label = "HUSS character" }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const drag = useRef(0);
+  const spin = useRef(0);
+  const waveFrom = useRef(-1e9);
   const cfg = useRef(config);
   cfg.current = config;
   const width = square ? height : Math.round(height * CHARACTER_ASPECT);
@@ -57,14 +62,18 @@ export default function Character({ config, height, animate = false, interactive
     const paint = (now: number) => {
       const l = live?.current;
       const idle = animate && !still;
-      const t = ((now - t0) / 2400) * Math.PI * 2;
-      const wave = (Math.sin(t) + 1) / 2;
+      const s = (now - t0) / 1000, t = (s / 2.4) * Math.PI * 2;
+      const breath = (Math.sin(t) + 1) / 2;
+      const w = (now - waveFrom.current) / 1500, waving = idle && w >= 0 && w < 1;
+      const up = waving ? Math.sin(w * Math.PI) : 0;
+      const shout = l?.arms ?? 0;
       const o: DrawOptions = {
         crop, wide, shadow, pitch, ring: accent(), fit: [width, height], shiftY: (padTop - padBottom) / 2,
-        jump: (idle ? wave * 0.12 : 0) + (l?.jump ?? 0),
-        tilt: (idle ? Math.sin(t) * 0.015 : 0) + (l?.tilt ?? 0),
-        yaw: (yaw ?? (idle ? -0.3 + Math.sin(t) * 0.22 : -0.42)) + drag.current,
-        mouth: l?.mouth ?? 0, arms: l?.arms ?? 0, rings: l?.rings ?? [],
+        jump: (idle ? breath * 0.05 + up * up * 0.35 : 0) + (l?.jump ?? 0),
+        tilt: (idle ? Math.sin(t / 2) * 0.012 : 0) + (l?.tilt ?? 0),
+        yaw: (yaw ?? (idle ? -0.3 + Math.sin(t / 2) * 0.1 : -0.42)) + drag.current,
+        blink: idle && !waving ? blinkAt(s) : 0, look: idle && Math.sin((s * Math.PI * 2) / 7.4) > 0.86 ? 1 : 0,
+        mouth: Math.max(l?.mouth ?? 0, up * 0.7), arms: Math.max(shout, up * (0.8 + 0.1 * Math.sin(w * 26))), leftArm: shout > 0 ? 1 : 0, rings: l?.rings ?? [],
       };
       drawCharacter(ctx, W, H, cfg.current, o);
     };
@@ -73,6 +82,10 @@ export default function Character({ config, height, animate = false, interactive
     const loop = (now: number) => {
       raf = 0;
       if (!visible) return;
+      // A flick keeps turning and slows down on its own.
+      const dt = last < 0 ? 0 : Math.min(0.05, (now - last) / 1000);
+      drag.current += spin.current * dt;
+      spin.current *= Math.exp(-dt * 3.2);
       if ((animate && !still) || busy() || last < 0) paint(now);
       last = now;
       raf = requestAnimationFrame(loop);
@@ -94,10 +107,20 @@ export default function Character({ config, height, animate = false, interactive
     if (!interactive) return;
     const el = e.currentTarget as HTMLCanvasElement;
     el.setPointerCapture(e.pointerId);
-    let x = e.clientX;
-    const move = (m: PointerEvent) => { drag.current += (m.clientX - x) * 0.018; x = m.clientX; (el as HTMLCanvasElement & { _redraw?: () => void })._redraw?.(); };
-    const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); };
-    el.addEventListener("pointermove", move); el.addEventListener("pointerup", up);
+    let x = e.clientX, at = e.timeStamp, far = 0;
+    spin.current = 0;
+    const move = (m: PointerEvent) => {
+      const dx = m.clientX - x, dt = Math.max(1, m.timeStamp - at) / 1000;
+      drag.current += dx * 0.014; far += Math.abs(dx);
+      if (animate && !reduced()) spin.current = Math.max(-14, Math.min(14, (dx / dt) * 0.01));
+      x = m.clientX; at = m.timeStamp; (el as HTMLCanvasElement & { _redraw?: () => void })._redraw?.();
+    };
+    const up = (u: PointerEvent) => {
+      if (u.timeStamp - at > 80) spin.current = 0; // held still before letting go
+      if (u.type === "pointerup" && far < 6) waveFrom.current = performance.now();
+      el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
+    };
+    el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
   };
 
   return (

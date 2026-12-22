@@ -5,9 +5,9 @@ import { prefersReducedMotion } from "../motion/hooks";
 import Reveal from "./Reveal";
 import Badge from "../character/Badge";
 import { ACCENTS, SAMPLE } from "../character/avatar";
+import ReactMenu from "./ReactMenu";
 import { FRIENDS } from "./HussHome";
 
-const REACTIONS = ["HUSS back", "Haha", "Seen", "Fire", "Bruh"];
 const KEY = "huss-accent";
 
 /** Applies one of the app's eight accent colours to this whole page. */
@@ -78,19 +78,13 @@ export default function Extras() {
           </motion.article>
           <motion.article className="tile tile--4" {...tile(2)}>
             <p className="tile__statement">Ten in a day counts once.</p>
-            <p>Streaks reward showing up, not spamming.</p>
+            <p>Streaks reward showing up, not spamming. If you miss a day you can restore it, three times per pair.</p>
           </motion.article>
           <motion.article className="tile tile--4" {...tile(3)}>
             <h3>Answer without typing</h3>
-            <div className="incoming"><Badge config={SAMPLE.sam} size={44} ring label="Sam's avatar" /><span><b>HUSS from Sam</b><small>Tap an answer</small></span></div>
-            <div className="pills" role="radiogroup" aria-label="Answer Sam">
-              {REACTIONS.map((r) => (
-                <motion.button key={r} type="button" role="radio" aria-checked={reaction === r} className="pill-btn"
-                  whileTap={reduce ? undefined : { scale: 0.9 }} transition={{ type: "spring", stiffness: 500, damping: 18 }}
-                  onClick={() => setReaction(r)}>{r}</motion.button>
-              ))}
-            </div>
-            <p className="tile__answer" role="status">{reaction ? `Sam sees “${reaction}”.` : "One reaction for each HUSS."}</p>
+            <div className="incoming"><Badge config={SAMPLE.sam} size={44} ring label="Sam's avatar" /><span><b>HUSS from Sam</b><small>Just now</small></span></div>
+            <ReactMenu name="Sam" onPick={setReaction} />
+            <p className="tile__answer" role="status">{reaction ? `Sam sees “${reaction}”.` : "Tap React and choose, or hold, slide and let go."}</p>
           </motion.article>
           <motion.article className="tile tile--4" {...tile(4)}>
             <h3>A home-screen widget</h3>
