@@ -24,7 +24,17 @@ Editing the React code? `python app.py --dev` also starts Vite with hot reload a
 
 ## The characters
 
-`frontend/src/character/` is a TypeScript port of the app's own `blocky_character.dart` and `avatar_config.dart`: the same blocks, lighting, faces, parts, colour palettes and Eras looks, drawn on a canvas. `solid.ts` ports `solid.dart`, which draws each character as one solid so parts never flicker through each other. It does not use the external town-story-engine repo, in line with PLAN.md (reference only). If you change the character in the app, mirror it in `avatar.ts` and `blocky.ts`, and compare against the app's own sheets (`SHOTS=1 SHOT_DIR=<folder> flutter test test/solid_shot_test.dart`). When the app gets a new version, also update the fallback version in `backend/app.py` and `frontend/src/api.ts`.
+`frontend/src/character/` is a TypeScript port of the app's own `blocky_character.dart` and `avatar_config.dart`: the same blocks, lighting, faces, parts, colour palettes and Eras looks, drawn on a canvas. `solid.ts` ports `solid.dart`, which draws each character as one solid so parts never flicker through each other. It does not use the external town-story-engine repo, in line with PLAN.md (reference only). `MATCH_LOOKS` in `avatar.ts` is the app's Match tab (outfits for two). If you change the character in the app, mirror it in `avatar.ts` and `blocky.ts`, and compare against the app's own sheets (`SHOTS=1 SHOT_DIR=<folder> flutter test test/solid_shot_test.dart`). When the app gets a new version, also update the fallback version in `backend/app.py` and `frontend/src/api.ts`.
+
+## The world pictures
+
+`frontend/public/world/` holds pictures of the app's "Our little world" and its four films, drawn by the app's own painters with the site's sample characters. To redo them after the app changes (needs Flutter, Pillow and a checkout of the app):
+
+```
+python tools/world_shots.py ../Huss
+```
+
+Places, camera angles and film moments are at the top of `tools/world_shots_test.dart`; the names and captions are in `World.tsx`.
 
 ## Motion
 

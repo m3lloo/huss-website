@@ -1,8 +1,8 @@
 const ROWS: [string, string][] = [
   ["Android", "Download the APK, then allow “install unknown apps” once."],
   ["iPhone", "Not yet."],
-  ["A friend", "Swap HUSS codes."],
-  ["Sound", "Silent mode and Do Not Disturb are respected. A phone that is off may miss one."],
+  ["A friend", "Swap HUSS codes. Keep both phones on the same version to watch films together."],
+  ["Sound", "Silent mode and Do Not Disturb are respected. HUSSes that arrive while the app is closed are added up for when you open it."],
 ];
 
 import { motion, useReducedMotion } from "motion/react";

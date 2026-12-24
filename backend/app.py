@@ -41,7 +41,7 @@ RELEASES_PAGE = f"https://github.com/{REPO}/releases/latest"
 API_URL = f"https://api.github.com/repos/{REPO}/releases?per_page=100"
 CACHE_SECONDS = 600
 # Shown when GitHub cannot be reached. Matches `version:` in the app's pubspec.yaml.
-FALLBACK = {"version": "1.2.0", "apk_url": RELEASES_PAGE, "size_mb": None,
+FALLBACK = {"version": "1.3.0", "apk_url": RELEASES_PAGE, "size_mb": None,
             "published": None, "notes_url": RELEASES_PAGE, "downloads": None, "source": "fallback"}
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"

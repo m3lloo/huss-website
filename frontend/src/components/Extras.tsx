@@ -77,8 +77,8 @@ export default function Extras() {
             </div>
           </motion.article>
           <motion.article className="tile tile--4" {...tile(2)}>
-            <p className="tile__statement">Ten in a day counts once.</p>
-            <p>Streaks reward showing up, not spamming. If you miss a day you can restore it, three times per pair.</p>
+            <p className="tile__statement">It takes two.</p>
+            <p>A streak counts the days you both sent a HUSS. Ten in a day still count once, and a missed day can be restored, three times per pair.</p>
           </motion.article>
           <motion.article className="tile tile--4" {...tile(3)}>
             <h3>Answer without typing</h3>

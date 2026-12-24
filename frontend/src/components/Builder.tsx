@@ -4,7 +4,7 @@ import { useMedia } from "../motion/hooks";
 import Reveal from "./Reveal";
 import Character from "../character/Character";
 import {
-  type AvatarConfig, DEFAULT_AVATAR, ACCESSORY_SLOTS, ERA_LOOKS, toggleAccessory, asBride, asGroom, wears, SAMPLE, BODIES, FACES, HAIR_STYLES, ACCESSORIES, TOPS, BOTTOMS, SHOES,
+  type AvatarConfig, DEFAULT_AVATAR, ACCESSORY_SLOTS, ERA_LOOKS, MATCH_LOOKS, toggleAccessory, asBride, asGroom, wears, SAMPLE, BODIES, FACES, HAIR_STYLES, ACCESSORIES, TOPS, BOTTOMS, SHOES,
   SKIN_TONES, HAIR_COLORS, SHIRT_COLORS, PANTS_COLORS,
 } from "../character/avatar";
 
@@ -27,6 +27,7 @@ const COLOURS: { key: Key; label: string; colors: string[] }[] = [
 /** The builder's tabs, and which part groups each one shows. */
 const TABS: { name: string; parts: Key[] }[] = [
   { name: "Looks", parts: [] },
+  { name: "Match", parts: [] },
   { name: "Body", parts: ["body", "skin", "face"] },
   { name: "Hair", parts: ["hair", "hairColor"] },
   { name: "Clothes", parts: ["top", "shirt", "bottom", "pants", "shoes"] },
@@ -84,6 +85,23 @@ export default function Builder() {
                       <Character config={l.wear(cfg)} height={132} shadow={false} label="" />
                       {l.name}
                     </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            {tab.name === "Match" && (
+              <fieldset className="opt">
+                <legend>Looks for two: you wear one, they wear the other</legend>
+                <div className="matches">
+                  {MATCH_LOOKS.map((m) => (
+                    <div key={m.name} className="match" role="group" aria-label={m.name}>
+                      {m.halves.map((half, i) => (
+                        <button key={i} type="button" className="look" aria-label={`${m.name}, half ${i + 1}`} onClick={() => { setCfg(half); pop(); }}>
+                          <Character config={half(cfg)} height={92} shadow={false} label="" />
+                        </button>
+                      ))}
+                      <span className="match__name" aria-hidden="true">{m.name}</span>
+                    </div>
                   ))}
                 </div>
               </fieldset>

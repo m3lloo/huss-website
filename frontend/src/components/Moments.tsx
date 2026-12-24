@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { animate, stagger } from "animejs";
 import { prefersReducedMotion } from "../motion/hooks";
 import Reveal from "./Reveal";
+import Tabs from "./Tabs";
 import Character from "../character/Character";
 import Badge from "../character/Badge";
 import { SAMPLE } from "../character/avatar";
@@ -70,32 +71,12 @@ const MOMENTS: Moment[] = [
 export default function Moments() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  function onKey(e: KeyboardEvent) {
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = (active + step + MOMENTS.length) % MOMENTS.length;
-    setActive(next);
-    tabs.current[next]?.focus();
-  }
   const m = MOMENTS[active];
   return (
     <section className="section" id="moments" aria-labelledby="moments-h">
       <div className="container">
         <Reveal className="head"><h2 id="moments-h">Three moments inside HUSS</h2></Reveal>
-        <LayoutGroup id="moments">
-          <div className="seg" role="tablist" aria-label="Moments" onKeyDown={onKey}>
-            {MOMENTS.map((x, i) => (
-              <button key={x.id} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`tab-${x.id}`}
-                aria-selected={i === active} aria-controls="moment-panel" tabIndex={i === active ? 0 : -1} onClick={() => setActive(i)}>
-                {i === active && <motion.span className="seg__pill" layoutId="seg-pill" transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }} />}
-                <span className="seg__label">{x.tab}</span>
-              </button>
-            ))}
-          </div>
-        </LayoutGroup>
+        <Tabs id="moments" label="Moments" tabs={MOMENTS} active={active} onChange={setActive} panel="moment-panel" />
         <div role="tabpanel" id="moment-panel" aria-labelledby={`tab-${m.id}`}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div className="moment" key={m.id}

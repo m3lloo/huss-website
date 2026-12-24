@@ -463,6 +463,73 @@ function build(cfg: AvatarConfig): Part[] {
       for (const [x0, x1, y0, y1] of [[-0.4, -0.08, 3.4, 3.6], [0.08, 0.4, 3.4, 3.6], [-0.44, 0.44, 3.15, 3.4], [-0.3, 0.3, 2.95, 3.15], [-0.14, 0.14, 2.8, 2.95]])
         B(x0, x1, y0, y1, tf, tf + 0.04, rgb("#FF5C84"));
       break;
+    case 30: { // kimono: crossed collar, wide sash, a long wrap to the shins
+      const dk = shade(top, 0.72), hi = shade(top, 1.4), w = tw / 2 + 0.05, d = td / 2 + 0.05, hem = 0.42;
+      B(-w, 0.06, hem, 2.02, d - 0.07, d, top); B(0.06, w, hem, 2.02, d - 0.09, d - 0.02, dk);
+      B(-w, w, hem, 2.02, -d, -d + 0.07, top);
+      B(w - 0.07, w, hem, 2.02, -d + 0.07, d - 0.09, top); B(-w, -w + 0.07, hem, 2.02, -d + 0.07, d - 0.07, top);
+      for (const [x, y] of [[-0.55, 0.7], [-0.3, 1.2], [-0.62, 1.6]]) B(x, x + 0.16, y, y + 0.16, d, d + 0.03, hi);
+      frame(2.0, 2.62, tw / 2, td / 2, 0.06, GOLD);
+      B(-0.14, 0.14, 2.2, 2.42, tf + 0.06, tf + 0.11, dk);
+      B(-0.4, 0.4, 2.1, 2.75, tb - 0.24, tb - 0.06, dk);
+      if (!scarf) for (let i = 0; i < 5; i++) {
+        const x = tw * 0.32 - i * 0.14, y0 = 3.72 - i * 0.24;
+        B(x - 0.14, x, y0, y0 + 0.28, tf, tf + 0.05, CREAM);
+        if (i < 3) B(-x, -x + 0.14, y0, y0 + 0.28, tf, tf + 0.05, CREAM);
+      }
+      for (const [x, y] of [[0.42, 2.9], [-0.7, 3.0], [0.6, 3.4]]) B(x, x + 0.16, y, y + 0.16, tf, tf + 0.03, hi);
+      break;
+    }
+    case 31: { // happi coat: open front, bold collar, crest on the back
+      const dk = shade(top, 0.6);
+      B(-tw * 0.14, tw * 0.14, 2.0, 4.0, tf, tf + 0.025, CREAM);
+      for (const s of [-1, 1]) {
+        const x0 = s > 0 ? tw * 0.14 : -tw * 0.27, x1 = s > 0 ? tw * 0.27 : -tw * 0.14;
+        B(x0, x1, 2.0, 4.0, tf, tf + 0.06, dk); B(x0 + 0.05, x1 - 0.05, 2.9, 3.5, tf + 0.06, tf + 0.08, WHITE);
+      }
+      frame(2.38, 2.56, tw / 2, td / 2, 0.05, WHITE); frame(2.0, 2.14, tw / 2, td / 2, 0.04, WHITE);
+      B(-0.45, 0.45, 2.8, 3.7, tb - 0.04, tb, WHITE); B(-0.28, 0.28, 2.97, 3.53, tb - 0.07, tb - 0.04, dk);
+      break;
+    }
+    case 32: case 33: { // half a heart each: side by side they make a whole one
+      const left = cfg.top === 32, edge = tw / 2;
+      for (const [len, y0, y1] of [[0.5, 3.35, 3.55], [0.72, 3.1, 3.35], [0.72, 2.9, 3.1], [0.52, 2.72, 2.9], [0.32, 2.56, 2.72], [0.14, 2.42, 2.56]])
+        B(left ? edge - len : -edge, left ? edge : -edge + len, y0, y1, tf, tf + 0.045, rgb("#FF4F7B"));
+      if (!scarf) B(-tw * 0.31, tw * 0.31, 3.75, 4.06, tb - 0.3, tb, shade(top, 0.82));
+      frame(2.0, 2.2, tw / 2, td / 2, 0.04, shade(top, 0.85));
+      break;
+    }
+    case 34: { // pajamas: piping, buttons, pocket and little stars
+      const hi = shade(top, 1.35);
+      B(-0.04, 0.04, 2.0, 3.7, tf, tf + 0.03, WHITE);
+      for (const y of [2.3, 2.75, 3.2]) B(0.07, 0.16, y, y + 0.09, tf, tf + 0.05, WHITE);
+      if (!scarf) { B(0.04, tw * 0.4, 3.7, 4.0, tf, tf + 0.05, hi); B(-tw * 0.4, -0.04, 3.7, 4.0, tf, tf + 0.05, hi); }
+      B(tw * 0.18, tw * 0.4, 3.0, 3.35, tf, tf + 0.04, hi);
+      for (const [x, y] of [[-0.6, 2.4], [-0.35, 3.1], [0.45, 2.45]]) {
+        B(x, x + 0.13, y, y + 0.13, tf, tf + 0.025, WHITE); B(x, x + 0.13, y, y + 0.13, tb - 0.025, tb, WHITE);
+      }
+      frame(2.0, 2.1, tw / 2, td / 2, 0.03, WHITE);
+      break;
+    }
+    case 35: case 36: { // jerseys with a big number, front and back
+      const px = 0.17, rows = cfg.top === 35 ? ["010", "110", "010", "010", "111"] : ["111", "001", "111", "100", "111"];
+      rows.forEach((row, r) => [...row].forEach((on, i) => {
+        if (on !== "1") return;
+        const x = -1.5 * px + i * px, y = 3.35 - r * px;
+        B(x, x + px, y, y + px, tf, tf + 0.04, WHITE); B(-x - px, -x, y, y + px, tb - 0.04, tb, WHITE);
+      }));
+      B(tw / 2, tw / 2 + 0.03, 2.0, 4.0, -0.2, 0.2, WHITE); B(-tw / 2 - 0.03, -tw / 2, 2.0, 4.0, -0.2, 0.2, WHITE);
+      frame(2.0, 2.12, tw / 2, td / 2, 0.035, WHITE);
+      break;
+    }
+    case 37: { // bear onesie: soft tummy, zip, tail (the hood sits with the head)
+      const belly = shade(top, 1.35), dk = shade(top, 0.75);
+      B(-tw * 0.3, tw * 0.3, 2.1, 3.4, tf, tf + 0.05, belly);
+      B(-0.03, 0.03, 3.4, 4.0, tf, tf + 0.04, dk);
+      B(-0.17, 0.17, 2.05, 2.4, tb - 0.24, tb, belly);
+      if (!scarf) frame(3.8, 4.06, tw / 2, td / 2, 0.08, dk);
+      break;
+    }
     case 14: {
       const steel = rgb("#59616B"), steelHi = rgb("#7D8896"), gold = rgb("#D9A93A"), leather = rgb("#3A2A20");
       B(-tw * 0.43, tw * 0.43, 2.45, 3.95, tf, tf + 0.14, steel);
@@ -531,6 +598,11 @@ function build(cfg: AvatarConfig): Part[] {
     case 28: sleeves = [[1.0, top], [0.12, WHITE], [0.12, top], [0.12, WHITE], [0.3, top]]; break;
     case 29: sleeves = [[1.49, top], [0.16, shade(top, 0.85)]]; break;
     case 17: sleeves = [[1.5, CREAM], [0.2, top]]; break;
+    case 30: sleeves = [[0.9, top], [0.5, shade(top, 0.92)], [0.12, CREAM]]; break;
+    case 31: sleeves = [[1.05, top], [0.12, WHITE]]; break;
+    case 32: case 33: case 37: sleeves = [[1.65, top], [0.12, shade(top, 0.82)]]; break;
+    case 34: sleeves = [[1.5, top], [0.1, WHITE]]; break;
+    case 35: case 36: sleeves = [[0.75, top], [0.12, WHITE]]; break;
     default: sleeves = [];
   }
   const armLen = 1.95;
@@ -550,6 +622,13 @@ function build(cfg: AvatarConfig): Part[] {
 
   // ---- head, hair, accessories ----
   parts.push(box(-0.57, 0.57, headY - 0.56, headY + 0.56, -0.56, 0.56, skin, { head: true }));
+  if (cfg.top === 37) { // the onesie's hood: down the back of the head, with round ears
+    B(-0.66, 0.66, headY - 0.5, headY + 0.72, -0.78, -0.62, top);
+    for (const s of [-1, 1]) {
+      B(s * 0.46 - 0.2, s * 0.46 + 0.2, headY + 0.72, headY + 1.04, -0.72, -0.5, top);
+      B(s * 0.46 - 0.11, s * 0.46 + 0.11, headY + 0.78, headY + 0.96, -0.5, -0.46, shade(top, 1.35));
+    }
+  }
   const full = hairOf(cfg, headY, hair, skin, tf);
   const hat = HAT_LINE.find(([a]) => wears(cfg, a));
   const hairParts = hat ? underHat(full, headY, hat[1]) : full;

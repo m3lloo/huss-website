@@ -2,6 +2,7 @@ import { useRelease } from "./useRelease";
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
 import Moments from "./components/Moments";
+import World from "./components/World";
 import Space from "./components/Space";
 import Extras from "./components/Extras";
 import Builder from "./components/Builder";
@@ -19,6 +20,7 @@ export default function App() {
         <Hero release={release} />
         <Moments />
         <Builder />
+        <World />
         <Space />
         <Extras />
         <Needs />

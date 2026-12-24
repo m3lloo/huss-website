@@ -35,7 +35,7 @@ export const HAIR_STYLES = ["Short", "Flat top", "Long", "Bald", "Bob", "Ponytai
 export const ACCESSORIES = ["None", "Cap", "Shades", "Headphones", "Crown", "Glasses", "Beanie", "Ribbon", "Cat ears", "Flower", "Headband", "Bunny ears", "Halo", "Horns", "Top hat", "Party hat", "Tiara", "Heart shades", "Moustache", "Scarf", "Backpack", "Wings", "Star clip", "Muffler", "Plaid muffler", "Fedora", "Sword in chest", "Wedding veil", "Bow tie", "Flower crown", "Cowboy hat", "Bracelets", "Heart earrings", "Heart necklace", "Guitar", "Face gems", "Butterfly clip", "Cat-eye glasses", "Pearl necklace", "Beret", "Big bow"];
 export const BODIES = ["Boy", "Girl", "Neutral"];
 export const FACES = ["Happy", "Grin", "Cool", "Wink", "Wow", "Sweet", "Sleepy", "Sparkle", "Kitty", "Hearts", "Grumpy", "Red lip", "Starry", "Bashful"];
-export const TOPS = ["Tee", "Hoodie", "Jacket", "Stripes", "Tank", "Dress", "Overalls", "Crop", "Sweater", "Sailor", "Puffer", "Overcoat", "Suit jacket", "Blazer", "Armour", "Groom tuxedo", "Wedding gown", "Varsity jacket", "Cozy cardigan", "Sparkle bodysuit", "Era jacket", "Bracelet tee", "Fringe vest", "Sequin gown", "Flannel", "Polo", "Ruffle blouse", "Turtleneck", "Track jacket", "Heart sweater"];
+export const TOPS = ["Tee", "Hoodie", "Jacket", "Stripes", "Tank", "Dress", "Overalls", "Crop", "Sweater", "Sailor", "Puffer", "Overcoat", "Suit jacket", "Blazer", "Armour", "Groom tuxedo", "Wedding gown", "Varsity jacket", "Cozy cardigan", "Sparkle bodysuit", "Era jacket", "Bracelet tee", "Fringe vest", "Sequin gown", "Flannel", "Polo", "Ruffle blouse", "Turtleneck", "Track jacket", "Heart sweater", "Kimono", "Happi coat", "Half heart, left", "Half heart, right", "Pajamas", "Player one", "Player two", "Bear onesie"];
 export const BOTTOMS = ["Jeans", "Shorts", "Skirt", "Joggers", "Cargo", "Leggings", "Tiered", "Bermuda", "Slacks", "Pleated skirt", "Tuxedo trousers", "Glitter skirt", "Fringe shorts", "Flare jeans", "Tutu", "Wide-leg", "Biker shorts"];
 export const SHOES = ["Sneakers", "Boots", "Slides", "Hi-tops", "Heels", "Clogs", "Skates", "Dress shoes", "Riding boots", "Bridal heels", "Cowboy boots", "Sparkle boots", "Platforms", "Mary janes", "Rain boots", "Bunny slippers", "Combat boots", "Ballet flats"];
 
@@ -67,6 +67,27 @@ export const ERA_LOOKS: { name: string; outfit: Outfit }[] = [
   { name: "Midnight glitter", outfit: { top: 20, shirt: 24, bottom: 11, pants: 16, shoes: 11, accessories: [22, 35] } },
   { name: "Pastel pop", outfit: { top: 19, shirt: 12, bottom: 11, pants: 8, shoes: 12, accessories: [17, 33, 31] } },
   { name: "Rock star", outfit: { top: 20, shirt: 15, bottom: 16, pants: 13, shoes: 16, accessories: [34, 37] } },
+];
+
+/** The app's Match tab: outfits for two. Each half keeps its wearer's body, skin, face and hair. */
+const wear = (top: number, shirt: number, bottom: number, pants: number, shoes: number, accessories: number[]) =>
+  (c: AvatarConfig): AvatarConfig => ({ ...c, top, shirt, bottom, pants, shoes, accessories });
+type Half = (c: AvatarConfig) => AvatarConfig;
+export const MATCH_LOOKS: { name: string; halves: [Half, Half] }[] = [
+  { name: "Half hearts", halves: [wear(32, 10, 0, 12, 0, []), wear(33, 2, 0, 12, 0, [])] },
+  { name: "Player one and two", halves: [wear(35, 9, 3, 0, 3, [3]), wear(36, 8, 3, 0, 3, [3])] },
+  { name: "Hiromitsu evening", halves: [wear(30, 24, 8, 13, 5, []), wear(30, 18, 8, 13, 5, [9])] },
+  { name: "Summer festival", halves: [wear(31, 8, 1, 14, 2, [10]), wear(31, 11, 1, 14, 2, [10])] },
+  { name: "Sleepover", halves: [wear(34, 25, 3, 12, 15, []), wear(34, 12, 3, 8, 15, [7])] },
+  { name: "Bear hug", halves: [wear(37, 16, 3, 10, 15, []), wear(37, 19, 3, 6, 15, [])] },
+  { name: "Sunday knits", halves: [wear(29, 19, 8, 2, 1, [6]), wear(29, 18, 8, 2, 1, [6])] },
+  { name: "School days", halves: [wear(13, 24, 8, 3, 7, [20]), wear(13, 24, 9, 3, 13, [20])] },
+  { name: "Varsity", halves: [wear(17, 24, 0, 1, 3, [1]), wear(17, 18, 0, 1, 3, [1])] },
+  { name: "Rainy day", halves: [wear(10, 5, 0, 1, 14, [6]), wear(10, 23, 0, 1, 14, [6])] },
+  { name: "Beach day", halves: [wear(3, 2, 1, 14, 2, [2]), wear(3, 10, 1, 14, 2, [17])] },
+  { name: "Wild west", halves: [wear(24, 8, 0, 1, 10, [30]), wear(22, 16, 12, 12, 10, [30])] },
+  { name: "Black tie", halves: [wear(12, 15, 10, 13, 7, []), wear(23, 15, 0, 13, 4, [38])] },
+  { name: "Just married", halves: [asGroom, asBride] },
 ];
 
 export function avatar(partial: Partial<AvatarConfig>): AvatarConfig {

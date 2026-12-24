@@ -3,7 +3,7 @@ import type { Release } from "../api";
 import Badge from "../character/Badge";
 import { SAMPLE } from "../character/avatar";
 
-const EXPLORE = [["moments", "Moments"], ["character", "Character"], ["space", "Our space"], ["extras", "Extras"], ["needs", "Needs"]] as const;
+const EXPLORE = [["moments", "Moments"], ["character", "Character"], ["world", "World"], ["space", "Our space"], ["extras", "Extras"], ["needs", "Needs"]] as const;
 
 export default function Footer({ release }: { release: Release }) {
   const reduce = useReducedMotion();
